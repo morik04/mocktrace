@@ -107,3 +107,18 @@ Full scope, pricing, and Day-21 Green CI Guarantee: **[morik04.github.io/mocktra
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## Repository Layout
+
+```text
+mocktrace/
+├── src/mocktrace/        # Zero-dependency core: cassette, mcp, schema, assertions, matrix, plugin, cli
+├── tests/                # Deterministic offline Pytest suite (12 tests, $0 API spend)
+├── examples/             # Runnable MCP demo agent + sample JSON trace fixtures
+├── site/                 # Static offer site & favicon.svg (deployed via GitHub Pages)
+├── .github/workflows/    # ci.yml (Python 3.10/3.12/3.13) & pages.yml (auto-deploy site/)
+├── Dockerfile            # Offline Layer 1 CI image
+└── docker-compose.yml    # Runs CI container with network_mode: none
+```
