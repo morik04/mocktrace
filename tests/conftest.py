@@ -1,3 +1,3 @@
-"""Ensure MockTrace Pytest fixtures are available even when run without installation."""
+"""Expose MockTrace Pytest fixtures even when running tests without package installation."""
 
-pytest_plugins = ["mocktrace.plugin"]
+from mocktrace.plugin import mocktrace_cassette, mocktrace_mcp  # noqa: F401
