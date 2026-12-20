@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "name": "support_mcp_agent",
+  "metadata": {
+    "workflow": "B2B Support Triage & Ticket Escalation (MCP)",
+    "provider": "anthropic",
+    "model": "claude-sonnet-4"
+  },
+  "records": [
+    {
+      "tool": "search_docs",
+      "arguments": {
+        "query": "webhook signature verification 401",
+        "top_k": 3
+      },
+      "response": {
+        "hits": [
+          {
+            "doc_id": "doc_wh_01",
+            "title": "Verifying HMAC-SHA256 Webhook Signatures",
+            "snippet": "Verify raw request body bytes before JSON parsing; clock skew window is 300s."
+          }
+        ]
+      },
+      "error": null,
+      "latency_ms": 142.4,
+      "input_tokens": 1240,
+      "output_tokens": 115,
+      "turn": 1
+    },
+    {
+      "tool": "lookup_customer_plan",
+      "arguments": {
+        "account_id": "acct_99412"
+      },
+      "response": {
+        "account_id": "acct_99412",
+        "tier": "enterprise",
+        "sla_hours": 4
+      },
+      "error": null,
+      "latency_ms": 84.1,
+      "input_tokens": 1510,
+      "output_tokens": 64,
+      "turn": 2
+    },
+    {
+      "tool": "create_ticket_draft",
+      "arguments": {
+        "account_id": "acct_99412",
+        "priority": "high",
+        "summary": "Webhook 401 caused by parsed-body HMAC mismatch; share raw-bytes guide."
+      },
+      "response": {
+        "draft_id": "drf_4409",
+        "status": "ready_for_review"
+      },
+      "error": null,
+      "latency_ms": 118.6,
+      "input_tokens": 1790,
+      "output_tokens": 182,
+      "turn": 3
+    }
+  ]
+}

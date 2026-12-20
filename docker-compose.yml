@@ -1,0 +1,6 @@
+services:
+  ci:
+    build: .
+    container_name: mocktrace-ci
+    # Network disabled intentionally: proves tests run 100% deterministically offline with zero live LLM/tool calls.
+    network_mode: none

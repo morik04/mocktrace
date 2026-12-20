@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mocktrace"
+version = "0.1.0"
+description = "Deterministic mock-tool & MCP record-and-replay harness + 3-model LLM cost-downgrade matrix for Pytest and GitHub Actions."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Morik T. Aghayan" }]
+keywords = ["ai-agents", "mcp", "pytest", "llm-testing", "replay", "ci-cd", "evals"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+mocktrace = "mocktrace.cli:main"
+
+[project.entry-points.pytest11]
+mocktrace = "mocktrace.plugin"
+
+[project.urls]
+Homepage = "https://morik04.github.io/mocktrace/"
+Repository = "https://github.com/morik04/mocktrace"
+Issues = "https://github.com/morik04/mocktrace/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-v"

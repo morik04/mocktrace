@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "name": "browser_action_agent",
+  "metadata": {
+    "workflow": "Multi-step Browser Form Extraction",
+    "provider": "openai",
+    "model": "gpt-4o"
+  },
+  "records": [
+    {
+      "tool": "navigate",
+      "arguments": {
+        "url": "https://portal.example.test/invoices"
+      },
+      "response": {
+        "status": 200,
+        "dom_hash": "a91f4c02",
+        "elements": 42
+      },
+      "error": null,
+      "latency_ms": 310.0,
+      "input_tokens": 2150,
+      "output_tokens": 90,
+      "turn": 1
+    },
+    {
+      "tool": "extract_table",
+      "arguments": {
+        "selector": "table#invoice-ledger",
+        "columns": ["invoice_id", "amount_usd", "due_date"]
+      },
+      "response": {
+        "rows": [
+          {"invoice_id": "INV-1042", "amount_usd": 4200.0, "due_date": "2026-12-31"}
+        ]
+      },
+      "error": null,
+      "latency_ms": 225.5,
+      "input_tokens": 2680,
+      "output_tokens": 165,
+      "turn": 2
+    }
+  ]
+}

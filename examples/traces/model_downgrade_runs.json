@@ -1,0 +1,24 @@
+{
+  "dataset_note": "Illustrative sample trace dataset for demonstrating MockTrace's 3-model downgrade matrix CLI.",
+  "baseline_model": "claude-sonnet-4",
+  "monthly_trace_volume": 100000,
+  "runs": [
+    {"trace_id": "t01", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4200, "output_tokens": 410, "latency_ms": 1820},
+    {"trace_id": "t02", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 3950, "output_tokens": 360, "latency_ms": 1690},
+    {"trace_id": "t03", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 5100, "output_tokens": 520, "latency_ms": 2210},
+    {"trace_id": "t04", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4480, "output_tokens": 390, "latency_ms": 1910},
+    {"trace_id": "t05", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4720, "output_tokens": 445, "latency_ms": 2050},
+
+    {"trace_id": "t01", "model": "claude-haiku-4.5", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4180, "output_tokens": 395, "latency_ms": 740},
+    {"trace_id": "t02", "model": "claude-haiku-4.5", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 3920, "output_tokens": 345, "latency_ms": 680},
+    {"trace_id": "t03", "model": "claude-haiku-4.5", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 5060, "output_tokens": 490, "latency_ms": 890},
+    {"trace_id": "t04", "model": "claude-haiku-4.5", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4440, "output_tokens": 380, "latency_ms": 775},
+    {"trace_id": "t05", "model": "claude-haiku-4.5", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4690, "output_tokens": 430, "latency_ms": 815},
+
+    {"trace_id": "t01", "model": "gpt-4o-mini", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4210, "output_tokens": 405, "latency_ms": 610},
+    {"trace_id": "t02", "model": "gpt-4o-mini", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 3980, "output_tokens": 370, "latency_ms": 590},
+    {"trace_id": "t03", "model": "gpt-4o-mini", "passed": false, "schema_valid": false, "retry_loop": true, "input_tokens": 6800, "output_tokens": 620, "latency_ms": 1840},
+    {"trace_id": "t04", "model": "gpt-4o-mini", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4500, "output_tokens": 395, "latency_ms": 650},
+    {"trace_id": "t05", "model": "gpt-4o-mini", "passed": false, "schema_valid": false, "retry_loop": false, "input_tokens": 4790, "output_tokens": 410, "latency_ms": 720}
+  ]
+}
