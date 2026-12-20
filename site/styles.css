@@ -292,6 +292,24 @@ h1 {
 .cmd { color: var(--accent); font-weight: 600; }
 .ok { color: var(--green); font-weight: 600; }
 .warn { color: var(--warn); font-weight: 600; }
+.dim { color: #64748b; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.cards-5 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card-highlight {
+  border-color: var(--green);
+  background: linear-gradient(160deg, #141c27, #0e1d18);
+}
 
 /* Strip */
 .strip {
@@ -580,7 +598,9 @@ tbody tr:last-child td {
 @media (max-width: 920px) {
   .hero-grid,
   .strip-grid,
+  .two-col,
   .cards-3,
+  .cards-5,
   .pricing-grid,
   .faq-grid {
     grid-template-columns: 1fr;

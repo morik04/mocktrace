@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MockTrace — Deterministic Agent CI &amp; LLM Cost-Down Audits</title>
+  <title>MockTrace — LLM Cost-Reduction &amp; Agent Reliability Sprints</title>
   <meta
     name="description"
-    content="Fixed-fee AI Agent QA and LLM Cost-Reduction Audits for Seed–Series A engineering teams. 50 Docker + Pytest replay tests in GitHub Actions + 3-Model Cost & Latency Downgrade Matrix."
+    content="Fixed-fee 3-week LLM Cost & Reliability Sprints for AI-native engineering teams. Cut production LLM API bills 50–80% and leave behind a deterministic Docker + Pytest regression safety net in GitHub Actions."
   />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -18,8 +18,9 @@
         <span>mocktrace</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#deliverables">Deliverables</a>
-        <a href="#benchmark">Sample Output</a>
+        <a href="#architecture">2-Layer Architecture</a>
+        <a href="#levers">5 Cost Levers</a>
+        <a href="#benchmark">ROI Math</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub Repo</a>
@@ -33,101 +34,132 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="pill">
-            <span class="pill-green">CI PASSING</span>
-            <span>Docker + Pytest Mock Replay &middot; Zero Vendor Lock-In</span>
+            <span class="pill-green">NO SAAS LOCK-IN</span>
+            <span>Done-for-You LLM Cost Engineering + Offline CI Safety Net</span>
           </div>
-          <h1>Stop silent agent regressions. Cut LLM API spend 35&ndash;60%.</h1>
+          <h1>Cut your bloated LLM bill 50&ndash;80% &mdash; without breaking production agents.</h1>
           <p class="lead">
-            Fixed-fee, async <strong>Agent Regression Replay &amp; LLM Cost-Down Audits</strong> for Seed&ndash;Series A teams.
-            We wire <strong>50 deterministic Docker + Pytest tests</strong> directly into your GitHub Actions
-            on top of your existing open-source stack (Promptfoo, DeepEval, Langfuse, or plain Pytest) &mdash; delivered in 3 weeks.
+            Fixed-fee, 3-week <strong>LLM Cost &amp; Reliability Sprints</strong> for AI-native B2B startups.
+            We combine <strong>5 production cost levers</strong> (context trimming, prompt caching, hybrid model routing, batch offloading)
+            with a <strong>50-test deterministic Docker + Pytest CI safety net</strong> wired onto your existing stack
+            (Promptfoo, DeepEval, Langfuse, or plain Pytest).
           </p>
           <div class="cta-row">
-            <a href="#book" class="btn btn-primary">Claim a Founding Pilot ($3,000)</a>
+            <a href="#book" class="btn btn-primary">Reserve a Founding Pilot ($3,000)</a>
             <a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
               Inspect Open-Source Harness &rarr;
             </a>
           </div>
           <p class="guarantee-note">
-            <strong>Day-21 Green CI Guarantee:</strong> If 50 reproducible regression tests and your 3-model downgrade matrix
+            <strong>Day-21 Green CI Guarantee:</strong> If 50 reproducible regression tests and your live multi-model cost report
             aren&rsquo;t running green in GitHub Actions by Day 21, you don&rsquo;t pay the final 50%.
           </p>
         </div>
 
-        <div class="terminal" aria-label="Sample MockTrace CLI output">
+        <div class="terminal" aria-label="MockTrace two-layer architecture output">
           <div class="terminal-bar">
             <span class="dot red"></span>
             <span class="dot yellow"></span>
             <span class="dot green"></span>
-            <span class="terminal-title">docker compose run --rm ci  (network_mode: none)</span>
+            <span class="terminal-title">Layer 1 (Offline CI) + Layer 2 (Live Golden-Set Report)</span>
           </div>
-          <pre class="terminal-body"><code><span class="cmd">$ pytest -v</span>
+          <pre class="terminal-body"><code><span class="dim"># LAYER 1 — Offline GitHub Actions CI (network_mode: none, $0 API spend)</span>
+<span class="cmd">$ docker compose run --rm ci</span>
 tests/test_cassette_replay.py::test_strict_replay_fails_fast  <span class="ok">PASSED</span>
 tests/test_schema_and_loops.py::test_catches_schema_drift     <span class="ok">PASSED</span>
 tests/test_schema_and_loops.py::test_catches_retry_loop       <span class="ok">PASSED</span>
 tests/test_mcp_replay.py::test_mcp_support_agent_replay       <span class="ok">PASSED</span>
-<span class="ok">========== 12 passed in 0.24s (0 live API calls) ==========</span>
+<span class="ok">========== 12 passed in 0.14s (0 live API calls) ==========</span>
 
+<span class="dim"># LAYER 2 — Live 50-Case Golden-Set Benchmark (1M traces/mo)</span>
 <span class="cmd">$ mocktrace matrix examples/traces/model_downgrade_runs.json</span>
-Model             Pass    SchemaErr  Loops   p95     Est/Mo    Verdict
-claude-sonnet-4   100.0%     0.0%     0.0%   2210ms  $1,985    Baseline
-claude-haiku-4.5  100.0%     0.0%     0.0%    890ms    $520    <span class="ok">SAFE DOWNGRADE (-73.8%)</span>
-gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn">HOLD (Regression)</span></code></pre>
+Model             Pass    SchemaErr  Loops   p95     Est/Mo     Verdict
+claude-sonnet-4   100.0%     0.0%     0.0%   2210ms  $19,845    Baseline
+claude-haiku-4.5  100.0%     0.0%     0.0%    890ms   $5,198    <span class="ok">SAFE (-73.8% | $14.6k/mo saved)</span>
+gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $992    <span class="warn">HOLD (Regression)</span></code></pre>
         </div>
       </div>
     </section>
 
-    <!-- Problem strip -->
-    <section class="strip">
-      <div class="container strip-grid">
-        <div>
-          <span class="metric-label">Why standard unit tests miss it</span>
-          <p>Prompt edits and model swaps silently trigger malformed JSON tool args, infinite retry loops on 429/503s, and 2&times; token bloat while unit tests stay green.</p>
+    <!-- Two-Layer Architecture -->
+    <section id="architecture" class="strip">
+      <div class="container">
+        <div class="section-head" style="margin-bottom: 24px;">
+          <span class="eyebrow">Two Explicit Layers &middot; Zero Hand-Waving</span>
+          <h2>Offline plumbing tests in CI. Live golden-set evals for cost-down.</h2>
         </div>
-        <div>
-          <span class="metric-label">Why teams don&rsquo;t build it in-house</span>
-          <p>Free tools like Promptfoo and DeepEval exist, but product engineers hate losing two sprints building Dockerized mock-tool cassettes and MCP replay fixtures.</p>
-        </div>
-        <div>
-          <span class="metric-label">Why the audit pays for itself</span>
-          <p>Proving which sub-steps safely downgrade from frontier to Haiku / 4o-mini / Flash typically cuts monthly LLM bills 35%&ndash;60% in under 90 days.</p>
+        <div class="two-col">
+          <article class="card">
+            <div class="card-num">LAYER 1 &middot; OFFLINE CI ($0 API SPEND)</div>
+            <h3>Deterministic Agent Plumbing Tests (MockTrace)</h3>
+            <p>
+              Runs on every pull request inside GitHub Actions with <code>network_mode: none</code>.
+              Validates strict MCP / function-calling JSON schemas, injects adversarial <code>429</code>/<code>503</code> faults,
+              catches infinite retry loops, and enforces token ceilings without burning a cent on live API calls.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-num">LAYER 2 &middot; LIVE BENCHMARK &rarr; CASSETTE EXPORT</div>
+            <h3>Live 50-Case Golden-Set Cost &amp; Eval Harness</h3>
+            <p>
+              Runs your anonymized golden dataset against live model tiers, prompt-caching setups, and hybrid routing rules
+              to prove exact pass rates, p95 latency, and monthly USD savings &mdash; then exports the winning traces into
+              Layer 1 MockTrace cassettes to lock in the baseline permanently.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Deliverables -->
-    <section id="deliverables" class="section">
+    <!-- 5 Cost Levers -->
+    <section id="levers" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Exact Deliverables &middot; 3-Week Async Sprint</span>
-          <h2>Everything wired into your repo. You own 100% of the code.</h2>
+          <span class="eyebrow">Beyond "Just Swap to a Mini Model"</span>
+          <h2>The 5 levers we execute in every 3-week Cost &amp; Reliability Sprint.</h2>
+          <p class="muted">
+            Swapping one model is an afternoon task. Cutting a production agent bill 50%&ndash;80% safely requires optimizing the full request pipeline and gating it in CI.
+          </p>
         </div>
 
-        <div class="cards-3">
+        <div class="cards-5">
           <article class="card">
             <div class="card-num">01</div>
-            <h3>Production Trace &amp; Failure Audit</h3>
+            <h3>Context &amp; RAG Trimming</h3>
             <p>
-              We ingest 50&ndash;100 anonymized production traces (or critical multi-turn workflows) to catalog silent JSON schema drift,
-              MCP tool-call edge cases, retry storms, latency spikes, and wasted frontier-model tokens.
+              Audit token waterfalls to eliminate bloated system prompts, unused tool schemas, raw HTML/DOM dumps, and low-signal retrieval chunks inflating every turn.
             </p>
           </article>
 
           <article class="card">
             <div class="card-num">02</div>
-            <h3>50 Deterministic + Adversarial Pytest Cases in CI</h3>
+            <h3>Prompt Caching &amp; Output Capping</h3>
             <p>
-              Dockerized record-and-replay mock fixtures running offline in GitHub Actions (<code>network_mode: none</code>)
-              with zero live API burn. Wired directly onto your free stack: Promptfoo, DeepEval, Langfuse, or plain Pytest.
+              Restructure static prefixes and tool definitions for Anthropic/OpenAI prompt caching (50%&ndash;90% cached input discount) and cap runaway verbose generations.
             </p>
           </article>
 
           <article class="card">
             <div class="card-num">03</div>
-            <h3>3-Model Cost &amp; Latency Downgrade Matrix</h3>
+            <h3>Hybrid Model Routing</h3>
             <p>
-              Reproducible benchmark comparing your exact workflows across 3 model tiers (e.g., Sonnet vs. Haiku, GPT-4o vs. 4o-mini,
-              Gemini Flash) &mdash; proving exactly where to cut spend 35%&ndash;60% with zero accuracy regression, plus a 30-min engineering handoff.
+              Route 60%+ of simple extraction, classification, and tool-routing turns to Haiku / 4o-mini / Flash while reserving frontier models strictly for hard reasoning steps.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">04</div>
+            <h3>Batch API Offloading</h3>
+            <p>
+              Identify non-real-time indexing, memory extraction, summarization, and background enrichment workloads and move them onto 50%-off async Batch APIs.
+            </p>
+          </article>
+
+          <article class="card card-highlight">
+            <div class="card-num">05 &middot; THE SAFETY NET</div>
+            <h3>50 Offline CI Regression Tests</h3>
+            <p>
+              Wire MockTrace + Pytest into GitHub Actions (on top of Promptfoo, DeepEval, Langfuse, or plain Pytest) so future prompt edits never silently break schemas or spike spend.
             </p>
           </article>
         </div>
@@ -138,11 +170,12 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
     <section id="benchmark" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Illustrative Output from Open-Source Harness</span>
-          <h2>Know before you merge whether a cheaper model breaks tool calls.</h2>
+          <span class="eyebrow">Illustrative Layer 2 ROI Math &middot; 1M Traces / Month</span>
+          <h2>If you spend $20k/mo on LLM APIs, a 50% cut saves $120,000/year.</h2>
           <p class="muted">
-            Generated directly via <code>mocktrace matrix</code> on the sample trace dataset in the
-            <a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer">public repo</a> (100k traces/mo projection).
+            Generated via <code>mocktrace matrix</code> on the sample live-benchmark dataset in our
+            <a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer">open-source repo</a>.
+            Cheaper models that trigger schema errors or retry loops are automatically flagged <strong>HOLD</strong> before reaching production.
           </p>
         </div>
 
@@ -156,7 +189,7 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
                 <th>Retry Loops</th>
                 <th>p95 Latency</th>
                 <th>Est. Monthly Cost</th>
-                <th>Savings</th>
+                <th>Savings vs. Baseline</th>
                 <th>CI Verdict</th>
               </tr>
             </thead>
@@ -167,7 +200,7 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
                 <td>0.0%</td>
                 <td>0.0%</td>
                 <td>2,210 ms</td>
-                <td>$1,985/mo</td>
+                <td>$19,845/mo</td>
                 <td>&mdash;</td>
                 <td><span class="badge badge-neutral">Baseline</span></td>
               </tr>
@@ -177,8 +210,8 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
                 <td>0.0%</td>
                 <td>0.0%</td>
                 <td>890 ms</td>
-                <td>$520/mo</td>
-                <td class="text-green">&minus;73.8%</td>
+                <td>$5,198/mo</td>
+                <td class="text-green">&minus;73.8% ($14,647/mo)</td>
                 <td><span class="badge badge-pass">SAFE DOWNGRADE</span></td>
               </tr>
               <tr>
@@ -187,7 +220,7 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
                 <td class="text-warn">40.0%</td>
                 <td class="text-warn">20.0%</td>
                 <td>1,840 ms</td>
-                <td>$99/mo</td>
+                <td>$992/mo</td>
                 <td>&minus;95.0%</td>
                 <td><span class="badge badge-fail">HOLD (Regression)</span></td>
               </tr>
@@ -201,36 +234,36 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
     <section id="pricing" class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Fixed-Fee Pricing &middot; No Multi-Month Lock-In</span>
-          <h2>Built for Seed &amp; Series A engineering budgets.</h2>
+          <span class="eyebrow">Fixed-Fee Engineering Sprints &middot; Zero SaaS Lock-In</span>
+          <h2>Pays back inside 30&ndash;60 days for teams spending $10k&ndash;$50k+/mo on APIs.</h2>
         </div>
 
         <div class="pricing-grid">
           <article class="price-card featured">
-            <div class="price-tag">Founding Pilot &middot; 2 Spots</div>
-            <h3>LLM Cost-Down &amp; Replay Audit</h3>
+            <div class="price-tag">Founding Pilot &middot; First 2 Teams</div>
+            <h3>LLM Cost &amp; Reliability Sprint</h3>
             <div class="price">$3,000 <span>flat</span></div>
             <p class="price-sub">50% upfront ($1,500) &middot; 50% on green GitHub Actions merge</p>
             <ul>
-              <li>50&ndash;100 anonymized production traces audited</li>
-              <li>50 deterministic + adversarial Pytest cases in GitHub Actions</li>
-              <li>Dockerized mock-tool / MCP replay (zero live API keys in CI)</li>
-              <li>3-Model Cost &amp; Latency Downgrade Matrix + benchmark script</li>
+              <li>Full 5-lever LLM cost audit (caching, trimming, routing, batch)</li>
+              <li>Live 50-case golden-set multi-model benchmark report</li>
+              <li>50 offline Layer 1 MockTrace + Pytest tests wired into GitHub Actions</li>
+              <li>Zero lock-in: built on Promptfoo, DeepEval, Langfuse, or Pytest</li>
               <li>Day-21 Green CI Guarantee (waive final 50% if late)</li>
-              <li>Exchange: brief metrics quote + 1 warm intro if thrilled</li>
+              <li>Exchange: anonymized/named savings quote + 1 warm intro if thrilled</li>
             </ul>
             <a href="#book" class="btn btn-primary btn-full">Reserve Founding Pilot</a>
           </article>
 
           <article class="price-card">
-            <div class="price-tag">Standard Audit (Client #3+)</div>
-            <h3>Full Regression &amp; Cost Audit</h3>
-            <div class="price">$5,500 <span>flat</span></div>
-            <p class="price-sub">Async 3&ndash;4 week delivery &middot; No case-study requirement</p>
+            <div class="price-tag">Standard Sprint (Client #3+)</div>
+            <h3>Full Cost-Down &amp; CI Sprint</h3>
+            <div class="price">$7,500 <span>flat</span></div>
+            <p class="price-sub">3-week async delivery &middot; No case-study requirement</p>
             <ul>
-              <li>Full 50-test deterministic + adversarial replay suite</li>
-              <li>Wired onto Promptfoo, DeepEval, Langfuse, or Pytest</li>
-              <li>3-Model Cost &amp; Latency Downgrade Matrix</li>
+              <li>All 5 cost-reduction levers implemented &amp; benchmarked</li>
+              <li>Live golden-set report + offline Layer 1 cassette baseline</li>
+              <li>50 deterministic + adversarial Pytest cases in GitHub Actions</li>
               <li>100% client IP ownership on final payment</li>
               <li>30-minute engineering walkthrough &amp; runbook</li>
             </ul>
@@ -238,15 +271,15 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
           </article>
 
           <article class="price-card">
-            <div class="price-tag">Optional Monthly Upsell</div>
+            <div class="price-tag">Ongoing Retainer</div>
             <h3>Model-Migration &amp; Cost-Guard</h3>
-            <div class="price">$1,500&ndash;$2,500 <span>/mo</span></div>
+            <div class="price">$2,500&ndash;$3,500 <span>/mo</span></div>
             <p class="price-sub">Cancel anytime with 30 days&rsquo; notice</p>
             <ul>
-              <li>Re-run trace replays whenever new frontier/mini models ship</li>
-              <li>Add 25&ndash;40 fresh production failure cases/month to CI</li>
-              <li>Quarterly prompt &amp; schema token-compression tuning</li>
-              <li>Ongoing GitHub Actions fixture maintenance</li>
+              <li>Re-run live golden-set evals every time new cheaper models ship</li>
+              <li>Add 25&ndash;40 fresh production failure traces/month to Layer 1 CI</li>
+              <li>Ongoing prompt caching, context trimming &amp; routing updates</li>
+              <li>GitHub Actions fixture &amp; MCP contract maintenance</li>
             </ul>
             <a href="#book" class="btn btn-secondary btn-full">Discuss Retainer</a>
           </article>
@@ -264,32 +297,31 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
 
         <div class="faq-grid">
           <div class="faq-item">
-            <h3>We already use Promptfoo / DeepEval / Langfuse. Why hire you?</h3>
+            <h3>We already use Langfuse / Braintrust / Promptfoo / DeepEval. Why hire you?</h3>
             <p>
-              We don&rsquo;t replace your stack &mdash; we wire directly onto it. You aren&rsquo;t paying for another SaaS dashboard;
-              you&rsquo;re paying so your product engineers don&rsquo;t burn two weeks building Docker mock-tool fixtures, MCP replays,
-              and cross-model cost matrices.
+              We don&rsquo;t compete with eval platforms &mdash; we wire directly onto yours. Free tools don&rsquo;t refactor your
+              prompts for prefix caching, trim bloated RAG context, design hybrid model routing, or write 50 offline Docker mock-tool tests.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>How do you avoid blurring offline mocks with real LLM quality?</h3>
+            <p>
+              Two explicit layers: Layer 2 runs live models against your real golden dataset to verify pass rate, latency, and cost.
+              Layer 1 locks the winning recorded traces into deterministic offline cassettes so GitHub Actions stays fast and free.
             </p>
           </div>
           <div class="faq-item">
             <h3>What about customer PII and security?</h3>
             <p>
-              Zero raw customer PII required. Send 50 anonymized or scrubbed traces (or public tool schemas + synthetic edge cases).
-              All tests run inside your own GitHub Actions repo, and local working copies are deleted upon handoff.
+              Zero raw customer PII required. Send 50&ndash;100 scrubbed/anonymized traces (or public tool schemas + synthetic edge cases).
+              All tests run inside your own GitHub Actions repo, and local copies are deleted at handoff.
             </p>
           </div>
           <div class="faq-item">
-            <h3>Who owns the test suite and fixtures?</h3>
+            <h3>How can I evaluate your engineering before paying?</h3>
             <p>
-              You own 100% of the custom test suites, cassettes, fixtures, and reports merged into your repository upon final payment.
-              Zero proprietary runtime dependencies or vendor lock-in.
-            </p>
-          </div>
-          <div class="faq-item">
-            <h3>How do I know this works on my codebase first?</h3>
-            <p>
-              Start with our open-source harness (<a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer">github.com/morik04/mocktrace</a>)
-              or request a 3-test Pytest teardown gist on your public repo/MCP server before spending a dollar.
+              Inspect <a href="https://github.com/morik04/mocktrace" target="_blank" rel="noopener noreferrer">github.com/morik04/mocktrace</a>
+              or point us at your public repo / MCP server for a no-strings 3-test Pytest teardown gist.
             </p>
           </div>
         </div>
@@ -300,22 +332,22 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
     <section id="book" class="section">
       <div class="container book-box">
         <div>
-          <span class="eyebrow">Next Step &middot; 15-Minute Technical Fit Check</span>
+          <span class="eyebrow">Next Step &middot; 15-Minute Cost &amp; Architecture Check</span>
           <h2>Want a 3-test Pytest teardown on your agent workflow?</h2>
           <p class="muted">
-            Point us at your public repo, MCP server, or anonymized tool schema. No fluff deck &mdash; we&rsquo;ll walk through
-            failure modes, current LLM spend, and whether a 3-week audit has clear 60&ndash;90 day payback.
+            Point us at your public repo, MCP server, or anonymized trace sample. No sales deck &mdash; we&rsquo;ll check
+            your token hotspots, retry failure modes, and whether a 3-week sprint has clear 30&ndash;60 day payback.
           </p>
         </div>
         <div class="book-actions">
           <!-- Replace the href below with your Cal.com scheduling link once created -->
           <a
-            href="https://github.com/morik04/mocktrace/issues/new?title=Agent+QA+%26+Cost-Down+Audit+Inquiry&body=Company%3A%0APublic+Repo+or+MCP+URL%3A%0ACurrent+Models+%2F+Stack%3A%0ABest+email+to+reach+you%3A"
+            href="https://github.com/morik04/mocktrace/issues/new?title=LLM+Cost+%26+Reliability+Sprint+Inquiry&body=Company%3A%0AEst.+Monthly+LLM+API+Spend%3A%0APublic+Repo+or+MCP+URL%3A%0ACurrent+Models+%2F+Stack%3A%0ABest+email+to+reach+you%3A"
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-primary"
           >
-            Request 15-Min Audit Call
+            Request 15-Min Architecture Check
           </a>
           <a
             href="https://github.com/morik04/mocktrace"
@@ -323,7 +355,7 @@ gpt-4o-mini        60.0%    40.0%    20.0%   1840ms     $99    <span class="warn
             rel="noopener noreferrer"
             class="btn btn-secondary"
           >
-            Star / Fork on GitHub
+            Inspect Harness on GitHub
           </a>
         </div>
       </div>

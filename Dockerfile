@@ -13,4 +13,5 @@ COPY tests ./tests
 
 RUN pip install --no-cache-dir pytest==8.3.5
 
-CMD ["sh", "-c", "pytest -v && python -m mocktrace replay examples/traces/support_mcp_agent.json --max-tokens 6000 && python -m mocktrace matrix examples/traces/model_downgrade_runs.json"]
+# Layer 1 (Offline CI): Runs deterministic Pytest & cassette replay checks with zero live API calls.
+CMD ["sh", "-c", "pytest -v && python -m mocktrace replay examples/traces/support_mcp_agent.json --max-tokens 6000"]

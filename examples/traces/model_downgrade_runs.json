@@ -1,7 +1,7 @@
 {
-  "dataset_note": "Illustrative sample trace dataset for demonstrating MockTrace's 3-model downgrade matrix CLI.",
+  "dataset_note": "Illustrative Layer 2 live-benchmark run dataset (1M traces/mo workload) for demonstrating MockTrace's 3-model cost & latency downgrade matrix CLI.",
   "baseline_model": "claude-sonnet-4",
-  "monthly_trace_volume": 100000,
+  "monthly_trace_volume": 1000000,
   "runs": [
     {"trace_id": "t01", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 4200, "output_tokens": 410, "latency_ms": 1820},
     {"trace_id": "t02", "model": "claude-sonnet-4", "passed": true, "schema_valid": true, "retry_loop": false, "input_tokens": 3950, "output_tokens": 360, "latency_ms": 1690},

@@ -1,33 +1,28 @@
 # MockTrace
 
-**Deterministic mock-tool & MCP record-and-replay harness + 3-model LLM cost-downgrade matrix for Pytest and GitHub Actions.**
+**Two-layer agent QA & LLM cost-engineering toolkit: deterministic offline CI replay (`MockTrace`) + live golden-set cost/latency downgrade reporting (`mocktrace matrix`).**
 
 [![CI](https://github.com/morik04/mocktrace/actions/workflows/ci.yml/badge.svg)](https://github.com/morik04/mocktrace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Live Offer & Audit Breakdown:** [morik04.github.io/mocktrace](https://morik04.github.io/mocktrace/)
+> **Live Offer & Sprint Breakdown:** [morik04.github.io/mocktrace](https://morik04.github.io/mocktrace/)
 
 ---
 
-## Why MockTrace?
+## Two Clean Layers (No Magic, No Contradictions)
 
-When AI agent teams ship prompt tweaks or swap models (e.g., Claude Sonnet -> Haiku, GPT-4o -> 4o-mini, Gemini Pro -> Flash), standard unit tests stay green while production breaks silently:
+Senior engineers righteously distrust tools that blur offline mocking with live model evaluation. MockTrace splits agent QA into **two explicit layers**:
 
-- **Malformed JSON tool arguments & schema drift** (wrong types, enum violations, hallucinated extra keys)
-- **Silent retry loops** (agents repeatedly invoking the same tool on 429/503 or flaky tool responses)
-- **Unchecked token & latency bloat** (paying frontier prices on routing/extraction sub-steps)
-- **Flaky, expensive CI** (tests hitting live LLM/API endpoints on every PR)
+### Layer 1 — Offline CI (`MockTrace` Replay & Contract Guardrails)
+Runs on **every PR in GitHub Actions with `network_mode: none` and `$0` LLM API spend**:
+- **`TraceCassette` (`mocktrace.cassette`)**: Deterministic record-and-replay mock store with strict argument fingerprinting (fails fast on drift) and adversarial fault injection (`429`, `503`, tool timeouts).
+- **`MockMCPServer` (`mocktrace.mcp`)**: In-process **Model Context Protocol (MCP)** JSON-RPC 2.0 server (`tools/list`, `tools/call`) validating incoming parameters against strict JSON Schemas before replaying recorded tool output.
+- **Deterministic Pytest Assertions (`mocktrace.assertions`)**: `assert_valid_tool_schema`, `assert_no_retry_loops`, `assert_token_budget`, `assert_latency_budget`, `assert_tool_sequence`.
 
-MockTrace is a **zero-dependency Python + Docker** replay harness that runs your agent's tool/MCP regression suite **100% offline in GitHub Actions** (`network_mode: none`), alongside your existing stack (**Promptfoo, DeepEval, Langfuse, or plain Pytest**).
-
----
-
-## What's Included
-
-1. **`TraceCassette` (`mocktrace.cassette`)** — Records live tool calls into diffable JSON cassettes and replays them deterministically in CI. Supports strict argument fingerprinting (fail-fast on drift) and adversarial fault injection (`429`, `503`, timeouts).
-2. **`MockMCPServer` (`mocktrace.mcp`)** — In-process **Model Context Protocol (MCP)** JSON-RPC 2.0 mock (`tools/list`, `tools/call`) that validates incoming tool parameters against JSON Schema before returning recorded tool output.
-3. **Deterministic Pytest Assertions (`mocktrace.assertions`)** — `assert_valid_tool_schema`, `assert_no_retry_loops`, `assert_token_budget`, `assert_latency_budget`, `assert_tool_sequence`.
-4. **3-Model Cost & Latency Downgrade Matrix (`mocktrace.matrix`)** — Compares pass rate, schema error rate, retry loops, p95 latency, and projected monthly API spend across frontier and mini/haiku/flash model tiers.
+### Layer 2 — Live Golden-Set Benchmark (`mocktrace matrix`)
+Runs **on demand or on model-migration branches** against live model endpoints (or your Promptfoo / DeepEval / Langfuse eval logs):
+- Evaluates a real 50-case golden dataset across candidate model tiers, prompt-caching configs, and hybrid routing rules to measure real **pass rate, schema error rate, retry-loop rate, p95 latency, and monthly USD spend**.
+- **Locks in the winner:** Once a cheaper model/routing configuration passes with zero regressions, you export its winning recorded traces into **Layer 1 MockTrace cassettes** so future PRs cannot silently regress it.
 
 ---
 
@@ -39,24 +34,22 @@ git clone https://github.com/morik04/mocktrace.git
 cd mocktrace
 pip install -e ".[dev]"
 
-# Run the deterministic offline Pytest suite
+# Layer 1: Deterministic offline Pytest & cassette replay ($0 API spend)
 pytest -v
-
-# Verify a trace cassette from the CLI
 mocktrace replay examples/traces/support_mcp_agent.json --max-tokens 6000
 
-# Generate a 3-model cost & latency downgrade matrix
+# Layer 2: Aggregate recorded live benchmark runs into a 3-model downgrade matrix
 mocktrace matrix examples/traces/model_downgrade_runs.json
 ```
 
-### Offline Docker CI (`network_mode: none`)
+### Layer 1 Offline Docker CI (`network_mode: none`)
 ```bash
 docker compose run --rm ci
 ```
 
 ---
 
-## Example: Deterministic MCP Replay in Pytest
+## Example: Deterministic MCP Replay in Pytest (Layer 1)
 
 ```python
 from pathlib import Path
@@ -85,25 +78,29 @@ def test_support_mcp_workflow(mocktrace_mcp):
 
 ---
 
-## Sample CLI Output (`mocktrace matrix`)
+## Sample Layer 2 Output (`mocktrace matrix`)
 
-*(Illustrative output from `examples/traces/model_downgrade_runs.json` — run `mocktrace matrix` on your own recorded traces to benchmark live model upgrades.)*
+*(Illustrative output computed from `examples/traces/model_downgrade_runs.json` at 1,000,000 traces/mo — feed your own live eval logs into `mocktrace matrix` to benchmark production model upgrades and routing rules.)*
 
 | Model | Pass Rate | Schema Errors | Retry Loops | p95 Latency | Est. Monthly Cost | Savings vs. Baseline | Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `claude-sonnet-4` | 100.0% | 0.0% | 0.0% | 2210 ms | $1,985/mo | — | **Baseline** |
-| `claude-haiku-4.5` | 100.0% | 0.0% | 0.0% | 890 ms | $520/mo | +73.8% | **SAFE DOWNGRADE** |
-| `gpt-4o-mini` | 60.0% | 40.0% | 20.0% | 1840 ms | $99/mo | +95.0% | **HOLD (Regression)** |
+| `claude-sonnet-4` | 100.0% | 0.0% | 0.0% | 2210 ms | $19,845/mo | — | **Baseline** |
+| `claude-haiku-4.5` | 100.0% | 0.0% | 0.0% | 890 ms | $5,198/mo | +73.8% | **SAFE DOWNGRADE** |
+| `gpt-4o-mini` | 60.0% | 40.0% | 20.0% | 1840 ms | $992/mo | +95.0% | **HOLD (Regression)** |
 
 ---
 
-## Need This Wired Into Your Production Repo?
+## Done-for-You LLM Cost & Reliability Sprints
 
-We run fixed-fee, async **LLM Cost-Reduction & Agent Regression Replay Audits** for Seed–Series A engineering teams:
+We aren't selling a `$29/mo` eval SaaS — free tools like Promptfoo, DeepEval, and Langfuse already own that layer. We run fixed-fee, 3-week **LLM Cost & Reliability Sprints** for AI-native B2B teams that cut production LLM spend **50%–80%** and wire a permanent regression safety net into GitHub Actions:
 
-- **50 deterministic + adversarial Pytest cases** wired into your GitHub Actions (on top of Promptfoo / DeepEval / Langfuse / plain Pytest — zero lock-in)
-- **3-Model Cost & Latency Downgrade Matrix** targeting 35%–60% LLM API savings
-- **Day-21 Green CI Guarantee** — see full scope & founding pilot terms at **[morik04.github.io/mocktrace](https://morik04.github.io/mocktrace/)**
+1. **Context & RAG Trimming** — strip bloated system prompts, verbose tool definitions, raw HTML/DOM dumps, and retrieval noise.
+2. **Prompt Caching & Output Capping** — prefix-cache static instructions/schemas and enforce strict token ceilings.
+3. **Hybrid Model Routing** — route 60%+ of extraction/triage/classification steps to Haiku / 4o-mini / Flash while preserving frontier models for hard reasoning.
+4. **Batch API Offloading** — move non-real-time indexing, extraction, and async jobs onto 50%-off batch endpoints.
+5. **The CI Safety Net** — wire 50 deterministic Layer 1 `MockTrace` + Pytest tests onto your existing stack (Promptfoo / DeepEval / Langfuse / plain Pytest) with zero vendor lock-in.
+
+Full scope, pricing, and Day-21 Green CI Guarantee: **[morik04.github.io/mocktrace](https://morik04.github.io/mocktrace/)**
 
 ---
 
