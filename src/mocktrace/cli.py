@@ -1,4 +1,4 @@
-"""Command-line interface for MockTrace cassette inspection and cost matrix reports."""
+"""Command-line interface for MockTrace cassette inspection, live benchmarking, and cost matrices."""
 
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ from .matrix import (
     load_runs_from_json,
     render_markdown_matrix,
 )
+from .runner import load_golden_cases, run_live_benchmark, save_benchmark_runs
 
 
 def _cmd_replay(args: argparse.Namespace) -> int:
-    cassette = TraceCassette.load(args.cassette, mode="replay", strict=True)
+    cassette = TraceCassette.load(args.cassette, mode="replay", strict=args.strict)
     for rec in cassette.records:
         try:
             cassette.invoke(rec.tool, rec.arguments)
@@ -57,6 +58,30 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_benchmark(args: argparse.Namespace) -> int:
+    cases = load_golden_cases(args.cases)
+    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    if not models:
+        raise ValueError("Provide at least one model via --models (comma-separated).")
+
+    runs = run_live_benchmark(cases, models, min_semantic_score=args.min_semantic)
+    baseline = args.baseline or models[0]
+    save_benchmark_runs(
+        args.output,
+        baseline_model=baseline,
+        monthly_trace_volume=args.volume,
+        runs=runs,
+    )
+    summaries = evaluate_downgrade_matrix(
+        runs,
+        baseline_model=baseline,
+        monthly_trace_volume=args.volume,
+    )
+    print(render_markdown_matrix(summaries, monthly_trace_volume=args.volume))
+    print(f"\nSaved {len(runs)} live benchmark runs to {args.output}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mocktrace",
@@ -66,16 +91,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_replay = sub.add_parser("replay", help="Verify a saved trace cassette offline.")
     p_replay.add_argument("cassette", help="Path to JSON cassette file.")
+    p_replay.add_argument("--strict", action="store_true", help="Enforce exact SHA-256 argument matching.")
     p_replay.add_argument("--max-consecutive", type=int, default=2, help="Max consecutive calls to same tool.")
     p_replay.add_argument("--max-identical", type=int, default=2, help="Max identical tool+arg invocations.")
     p_replay.add_argument("--max-tokens", type=int, default=None, help="Optional total token ceiling.")
     p_replay.set_defaults(func=_cmd_replay)
 
-    p_matrix = sub.add_parser("matrix", help="Generate a 3-model cost & latency downgrade matrix.")
+    p_matrix = sub.add_parser("matrix", help="Generate a multi-model cost, semantic & latency downgrade matrix.")
     p_matrix.add_argument("dataset", help="Path to multi-model trace runs JSON.")
     p_matrix.add_argument("--volume", type=int, default=None, help="Override monthly trace volume.")
     p_matrix.add_argument("--output", type=str, default=None, help="Optional Markdown report output path.")
     p_matrix.set_defaults(func=_cmd_matrix)
+
+    p_bench = sub.add_parser("benchmark", help="Run Layer 2 live golden-set traces across candidate models.")
+    p_bench.add_argument("cases", help="Path to golden-set JSON cases file.")
+    p_bench.add_argument("--models", required=True, help="Comma-separated model list (first is baseline).")
+    p_bench.add_argument("--baseline", default=None, help="Override baseline model name.")
+    p_bench.add_argument("--volume", type=int, default=100_000, help="Monthly trace volume for projection.")
+    p_bench.add_argument("--min-semantic", type=float, default=0.85, help="Minimum semantic rubric pass threshold.")
+    p_bench.add_argument("--output", default="benchmark_runs.json", help="Output JSON path for recorded runs.")
+    p_bench.set_defaults(func=_cmd_benchmark)
 
     return parser
 
@@ -85,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except AssertionError as exc:
+    except (AssertionError, ValueError, RuntimeError) as exc:
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
 

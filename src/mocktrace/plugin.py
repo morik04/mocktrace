@@ -13,9 +13,9 @@ from .mcp import MockMCPServer
 
 @pytest.fixture
 def mocktrace_cassette() -> Callable[..., TraceCassette]:
-    """Factory fixture to load a TraceCassette JSON file in strict replay mode."""
+    """Factory fixture to load a TraceCassette JSON file (structural matching by default)."""
 
-    def _load(path: str | Path, *, strict: bool = True) -> TraceCassette:
+    def _load(path: str | Path, *, strict: bool = False) -> TraceCassette:
         return TraceCassette.load(path, mode="replay", strict=strict)
 
     return _load
@@ -29,7 +29,7 @@ def mocktrace_mcp() -> Callable[..., MockMCPServer]:
         cassette_path: str | Path,
         tool_schemas: dict,
         *,
-        strict: bool = True,
+        strict: bool = False,
     ) -> MockMCPServer:
         cassette = TraceCassette.load(cassette_path, mode="replay", strict=strict)
         return MockMCPServer(cassette=cassette, tool_schemas=tool_schemas)

@@ -11,7 +11,24 @@ from typing import Any, Callable
 
 
 class CassetteMissError(RuntimeError):
-    """Raised during strict replay when an agent emits an unrecorded tool call."""
+    """Raised during replay when an agent emits an unrecorded tool call."""
+
+
+def _structural_signature(value: Any) -> Any:
+    """Return a JSON structural type signature ignoring literal string/number changes."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "bool"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return [_structural_signature(value[0])] if value else []
+    if isinstance(value, dict):
+        return {k: _structural_signature(v) for k, v in sorted(value.items())}
+    return type(value).__name__
 
 
 @dataclass
@@ -36,6 +53,15 @@ class ToolCallRecord:
         )
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
+    def structural_fingerprint(self) -> str:
+        """Stable SHA-256 hash of (tool, argument keys & JSON types) for non-brittle CI replay."""
+        canonical = json.dumps(
+            {"tool": self.tool, "shape": _structural_signature(self.arguments)},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
 
 @dataclass
 class FaultRule:
@@ -52,14 +78,17 @@ class TraceCassette:
 
     Modes:
     - ``replay`` (default): Replays recorded tool responses offline with zero live API calls.
-      Raises ``CassetteMissError`` on unexpected tool calls when ``strict=True``.
+      By default (``strict=False``), matches exact arguments first, then structural
+      argument contract (same tool + keys + JSON value types), then tool name—preventing
+      brittle VCR churn on harmless prompt wording tweaks. Set ``strict=True`` to enforce
+      exact SHA-256 argument matching and raise ``CassetteMissError`` on any drift.
     - ``record``: Executes the real callable tool and persists every call to JSON.
     """
 
     name: str
     records: list[ToolCallRecord] = field(default_factory=list)
     mode: str = "replay"
-    strict: bool = True
+    strict: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -93,14 +122,23 @@ class TraceCassette:
     def _lookup_key(self, tool: str, arguments: dict[str, Any]) -> str:
         return ToolCallRecord(tool=tool, arguments=arguments).fingerprint()
 
-    def _matching_records(self, tool: str, arguments: dict[str, Any]) -> list[ToolCallRecord]:
-        key = self._lookup_key(tool, arguments)
-        exact = [rec for rec in self.records if rec.fingerprint() == key]
+    def _structural_key(self, tool: str, arguments: dict[str, Any]) -> str:
+        return ToolCallRecord(tool=tool, arguments=arguments).structural_fingerprint()
+
+    def _matching_records(self, tool: str, arguments: dict[str, Any]) -> tuple[str, list[ToolCallRecord]]:
+        exact_key = self._lookup_key(tool, arguments)
+        exact = [rec for rec in self.records if rec.fingerprint() == exact_key]
         if exact:
-            return exact
+            return exact_key, exact
         if not self.strict:
-            return [rec for rec in self.records if rec.tool == tool]
-        return []
+            struct_key = self._structural_key(tool, arguments)
+            structural = [rec for rec in self.records if rec.structural_fingerprint() == struct_key]
+            if structural:
+                return struct_key, structural
+            by_tool = [rec for rec in self.records if rec.tool == tool]
+            if by_tool:
+                return tool, by_tool
+        return exact_key, []
 
     def invoke(
         self,
@@ -165,14 +203,13 @@ class TraceCassette:
                 self._replay_history.append(rec)
                 raise
 
-        matches = self._matching_records(tool, arguments)
+        cursor_key, matches = self._matching_records(tool, arguments)
         if not matches:
             raise CassetteMissError(
                 f"No recorded response in cassette {self.name!r} for tool={tool!r} "
                 f"arguments={json.dumps(arguments, sort_keys=True)}"
             )
 
-        cursor_key = self._lookup_key(tool, arguments) if self.strict else tool
         idx = self._cursor_by_key.get(cursor_key, 0)
         selected = matches[min(idx, len(matches) - 1)]
         self._cursor_by_key[cursor_key] = idx + 1
@@ -212,7 +249,7 @@ class TraceCassette:
         path: str | Path,
         *,
         mode: str = "replay",
-        strict: bool = True,
+        strict: bool = False,
     ) -> TraceCassette:
         """Load a saved JSON trace cassette for offline CI replay."""
         raw = json.loads(Path(path).read_text(encoding="utf-8"))

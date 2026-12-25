@@ -794,6 +794,20 @@ tbody tr:last-child td {
   min-width: 260px;
 }
 
+.cta-email-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.cta-email-addr {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--rule);

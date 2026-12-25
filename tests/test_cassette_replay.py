@@ -1,4 +1,4 @@
-"""Tests for deterministic TraceCassette recording, strict replay, and fault injection."""
+"""Tests for deterministic TraceCassette recording, structural replay, strict replay, and fault injection."""
 
 from __future__ import annotations
 
@@ -30,6 +30,20 @@ def test_record_and_replay_roundtrip(tmp_path: Path) -> None:
     assert replayed == {"rows": [{"count": 42}]}
     assert len(replayer.history) == 1
     assert replayer.history[0].input_tokens == 620
+
+
+def test_structural_contract_replay_tolerates_prompt_wording() -> None:
+    # Default strict=False matches same tool + argument contract shape without VCR fragility.
+    cassette = TraceCassette.load(TRACES_DIR / "support_mcp_agent.json")
+    assert cassette.strict is False
+
+    replayed = cassette.invoke(
+        "search_docs",
+        {"query": "rephrased webhook 401 signature question", "top_k": 5},
+    )
+    assert "hits" in replayed
+    assert len(cassette.history) == 1
+    assert cassette.history[0].arguments["top_k"] == 5
 
 
 def test_strict_replay_fails_fast_on_argument_drift() -> None:

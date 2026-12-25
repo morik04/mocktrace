@@ -24,12 +24,22 @@ from .matrix import (
     render_markdown_matrix,
 )
 from .mcp import MCPToolRequest, MCPToolResponse, MockMCPServer
+from .runner import (
+    GoldenCase,
+    LiveModelResponse,
+    default_semantic_grader,
+    load_golden_cases,
+    run_live_benchmark,
+    save_benchmark_runs,
+)
 from .schema import SchemaViolation, validate_json_schema
 
 __all__ = [
     "AssertionFailure",
     "CassetteMissError",
     "FaultRule",
+    "GoldenCase",
+    "LiveModelResponse",
     "MCPToolRequest",
     "MCPToolResponse",
     "MODEL_PRICING_PER_1M",
@@ -46,9 +56,13 @@ __all__ = [
     "assert_tool_sequence",
     "assert_valid_tool_schema",
     "compute_cost_usd",
+    "default_semantic_grader",
     "evaluate_downgrade_matrix",
+    "load_golden_cases",
     "render_markdown_matrix",
+    "run_live_benchmark",
+    "save_benchmark_runs",
     "validate_json_schema",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
